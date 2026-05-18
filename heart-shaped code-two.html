@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Vue爱心烟花特效</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    #app{
+      width:100vw;
+      height:100vh;
+      position:relative;
+      overflow:hidden;
+      transition: background 0.6s ease;
+    }
+    /* 爱心烟花样式 */
+    .fire-heart{
+      position:absolute;
+      pointer-events:none;
+      transform:translate(-50%,-50%);
+      animation: flyUp 1.2s ease-out forwards;
+    }
+    @keyframes flyUp{
+      0%{opacity:1;transform:translate(-50%,0) scale(1);}
+      100%{opacity:0;transform:translate(-50%,-300px) scale(1.5);}
+    }
+    .btn-box{
+      position:absolute;
+      bottom:80px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:999;
+      display:flex;
+      gap:15px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+    button{
+      padding:12px 25px;
+      border:none;
+      border-radius:30px;
+      font-size:15px;
+      cursor:pointer;
+      color:#fff;
+      background:#666;
+      transition:0.3s;
+    }
+    button:hover{transform:scale(1.05);}
+    .data-panel{
+      position:absolute;
+      top:20px;
+      left:20px;
+      background:rgba(0,0,0,0.5);
+      color:#fff;
+      padding:15px;
+      border-radius:10px;
+      z-index:999;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" :style="{background:bgColor}">
+    <!-- 数据绑定面板 -->
+    <div class="data-panel">
+      <p>当前背景色：{{bgColor}}</p>
+      <p>爱心主色调：{{heartColor}}</p>
+      <p>已发射数量：{{fireNum}}</p>
+    </div>
+
+    <!-- 爱心烟花渲染 -->
+    <div class="fire-heart"
+         v-for="(item,index) in heartList"
+         :key="index"
+         :style="{left:item.x+'px',top:item.y+'px',color:item.color,fontSize:item.size+'px'}">
+      ❤
+    </div>
+
+    <!-- 功能按钮 -->
+    <div class="btn-box">
+      <button @click="launchFire">点击发射爱心烟花</button>
+      <button @click="changeBg">切换页面背景</button>
+      <button @click="changeHeartColor">统一更换爱心颜色</button>
+      <button @click="clearAll">清空所有烟花</button>
+    </div>
+  </div>
+
+  <script>
+    const {createApp} = Vue
+    createApp({
+      data(){
+        return{
+          // 全局绑定数据
+          bgColor:'#000818',
+          heartColor:'#ff4777',
+          fireNum:0,
+          heartList:[],
+          // 颜色数组
+          colorArr:['#ff4777','#409eff','#67c23a','#e6a23c','#9c88ff','#ff78cb'],
+          bgArr:['#000818','#1a1a2e','#2c3e50','#283048']
+        }
+      },
+      methods:{
+        // 发射爱心烟花
+        launchFire(){
+          this.fireNum++
+          // 随机位置 大小 颜色
+          let x = Math.random() * window.innerWidth
+          let y = window.innerHeight - 50
+          let size = 20 + Math.random()*30
+          let ranColor = this.colorArr[Math.floor(Math.random()*this.colorArr.length)]
+          
+          this.heartList.push({
+            x,y,y,size,color:ranColor
+          })
+          // 1.3秒后自动删除DOM
+          setTimeout(()=>{
+            this.heartList.shift()
+          },1300)
+        },
+        // 切换背景色
+        changeBg(){
+          let idx = Math.floor(Math.random()*this.bgArr.length)
+          this.bgColor = this.bgArr[idx]
+        },
+        // 更换全局爱心主色
+        changeHeartColor(){
+          let idx = Math.floor(Math.random()*this.colorArr.length)
+          this.heartColor = this.colorArr[idx]
+        },
+        // 清空烟花
+        clearAll(){
+          this.heartList = []
+          this.fireNum = 0
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
